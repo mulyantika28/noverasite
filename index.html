@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noverasite Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#202b40}
+header{background:#172b4d;color:white;padding:22px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;color:#cbd5e1}
+main{padding:18px;max-width:850px;margin:auto}
+h2{font-size:20px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 8px #0000000a}
+.card small{color:#64748b}
+.card strong{display:block;font-size:23px;margin-top:10px}
+section{background:white;padding:18px;border-radius:12px;margin-top:16px}
+input,button{width:100%;padding:12px;margin:6px 0;border:1px solid #d5dce8;border-radius:8px;font-size:15px}
+button{background:#2459a6;color:white;border:0;font-weight:bold;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+td,th{text-align:left;padding:10px;border-bottom:1px solid #eee;font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+nav button{width:auto;flex:1}
+</style>
+</head>
+<body>
+<header>
+<h1>NOVERASITE</h1>
+<p>Sistem Administrasi Usaha Kecil</p>
+</header>
+
+<main>
+<h2>Dashboard Admin</h2>
+<p>Selamat datang! Kelola usahamu dengan mudah.</p>
+
+<div class="cards">
+<div class="card">
+<small>Total Produk</small>
+<strong id="totalProduk">0</strong>
+</div>
+<div class="card">
+<small>Total Stok</small>
+<strong id="totalStok">0</strong>
+</div>
+<div class="card">
+<small>Total Penjualan</small>
+<strong id="totalJual">Rp0</strong>
+</div>
+<div class="card">
+<small>Total Utang</small>
+<strong id="totalUtang">Rp0</strong>
+</div>
+</div>
+
+<nav>
+<button onclick="buka('produk')">Produk</button>
+<button onclick="buka('penjualan')">Penjualan</button>
+<button onclick="buka('utang')">Utang</button>
+</nav>
+
+<section id="produk">
+<h2>Data Produk</h2>
+<input id="nama" placeholder="Nama barang">
+<input id="beli" type="number" placeholder="Harga beli (Rp)">
+<input id="jual" type="number" placeholder="Harga jual (Rp)">
+<input id="stok" type="number" placeholder="Jumlah stok">
+<button onclick="tambahProduk()">Simpan Produk</button>
+<table>
+<thead><tr><th>Barang</th><th>Harga Jual</th><th>Stok</th></tr></thead>
+<tbody id="daftarProduk"></tbody>
+</table>
+</section>
+
+<section id="penjualan">
+<h2>Catat Penjualan</h2>
+<input id="barangJual" placeholder="Nama barang">
+<input id="jumlahJual" type="number" placeholder="Jumlah terjual">
+<button onclick="tambahPenjualan()">Simpan Penjualan</button>
+<p id="pesanJual"></p>
+</section>
+
+<section id="utang">
+<h2>Catatan Utang</h2>
+<input id="namaUtang" placeholder="Nama pelanggan">
+<input id="jumlahUtang" type="number" placeholder="Jumlah utang (Rp)">
+<button onclick="tambahUtang()">Simpan Utang</button>
+<ul id="daftarUtang"></ul>
+</section>
+</main>
+
+<script>
+let produk=JSON.parse(localStorage.getItem('produk')||'[]');
+let penjualan=Number(localStorage.getItem('penjualan')||0);
+let utang=JSON.parse(localStorage.getItem('utang')||'[]');
+
+function simpan(){
+localStorage.setItem('produk',JSON.stringify(produk));
+localStorage.setItem('penjualan',penjualan);
+localStorage.setItem('utang',JSON.stringify(utang));
+tampil();
+}
+
+function rupiah(n){
+return 'Rp'+Number(n).toLocaleString('id-ID');
+}
+
+function tambahProduk(){
+let nama=document.getElementById('nama').value.trim();
+let beli=Number(document.getElementById('beli').value);
+let jual=Number(document.getElementById('jual').value);
+let stok=Number(document.getElementById('stok').value);
+if(!nama||beli<=0||jual<=0||stok<0){
+alert('Periksa kembali data produk!');
+return;
+}
+produk.push({nama,beli,jual,stok});
+['nama','beli','jual','stok'].forEach(id=>document.getElementById(id).value='');
+simpan();
+alert('Produk berhasil disimpan!');
+}
+
+function tambahPenjualan(){
+let nama=document.getElementById('barangJual').value.trim();
+let jumlah=Number(document.getElementById('jumlahJual').value);
+let p=produk.find(x=>x.nama.toLowerCase()===nama.toLowerCase());
+if(!p||jumlah<=0||jumlah>p.stok){
+alert('Barang tidak ditemukan atau stok tidak cukup!');
+return;
+}
+p.stok-=jumlah;
+penjualan+=p.jual*jumlah;
+document.getElementById('pesanJual').textContent='Penjualan berhasil: '+rupiah(p.jual*jumlah);
+document.getElementById('barangJual').value='';
+document.getElementById('jumlahJual').value='';
+simpan();
+}
+
+function tambahUtang(){
+let nama=document.getElementById('namaUtang').value.trim();
+let jumlah=Number(document.getElementById('jumlahUtang').value);
+if(!nama||jumlah<=0){
+alert('Isi nama dan jumlah utang!');
+return;
+}
+utang.push({nama,jumlah});
+document.getElementById('namaUtang').value='';
+document.getElementById('jumlahUtang').value='';
+simpan();
+}
+
+function tampil(){
+document.getElementById('totalProduk').textContent=produk.length;
+document.getElementById('totalStok').textContent=produk.reduce((a,b)=>a+b.stok,0);
+document.getElementById('totalJual').textContent=rupiah(penjualan);
+document.getElementById('totalUtang').textContent=rupiah(utang.reduce((a,b)=>a+b.jumlah,0));
+document.getElementById('daftarProduk').innerHTML=produk.map(p=>
+`<tr><td>${p.nama}</td><td>${rupiah(p.jual)}</td><td>${p.stok}</td></tr>`
+).join('');
+document.getElementById('daftarUtang').innerHTML=utang.map(u=>
+`<li>${u.nama} — ${rupiah(u.jumlah)}</li>`
+).join('');
+}
+
+function buka(id){
+document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+tampil();
+</script>
+</body>
+</html>
